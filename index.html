@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do You Love Me?</title>
+
+<style>
+body{
+    margin:0;
+    background:linear-gradient(180deg,#ffd6e7,#fff);
+    font-family:Arial,sans-serif;
+    text-align:center;
+    min-height:300vh;
+    overflow-x:hidden;
+}
+
+.container{
+    margin-top:100px;
+}
+
+h1{
+    color:#ff1493;
+    font-size:60px;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    border-radius:12px;
+    transition:.3s;
+    font-weight:bold;
+}
+
+#yes{
+    background:#4CAF50;
+    color:white;
+    font-size:30px;
+    padding:15px 40px;
+}
+
+#no{
+    background:#ff4444;
+    color:white;
+    font-size:30px;
+    padding:15px 40px;
+    margin-left:20px;
+}
+
+.pixel-heart{
+    width:120px;
+    height:120px;
+    position:relative;
+    display:inline-block;
+    margin:20px;
+    transform:scale(2);
+}
+
+.pixel{
+    width:12px;
+    height:12px;
+    background:red;
+    position:absolute;
+}
+
+canvas{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+
+.extra{
+    margin-top:1500px;
+    font-size:30px;
+    color:#777;
+}
+</style>
+</head>
+<body>
+
+<canvas id="effects"></canvas>
+
+<div class="container">
+
+<div class="pixel-heart" id="heart1"></div>
+
+<h1>Do You Love Me?</h1>
+
+<div class="pixel-heart" id="heart2"></div>
+
+<br><br>
+
+<button id="yes">YES ❤️</button>
+<button id="no">NO 💔</button>
+
+<div id="result"></div>
+
+</div>
+
+<div class="extra">
+❤️ Scroll forever if you want... ❤️
+</div>
+
+<script>
+
+// PIXEL HEARTS
+const heartPattern = [
+"01100110",
+"11111111",
+"11111111",
+"11111111",
+"01111110",
+"00111100",
+"00011000",
+"00000000"
+];
+
+function makeHeart(id){
+    const heart = document.getElementById(id);
+
+    for(let y=0;y<heartPattern.length;y++){
+        for(let x=0;x<heartPattern[y].length;x++){
+            if(heartPattern[y][x]==="1"){
+                const p=document.createElement("div");
+                p.className="pixel";
+                p.style.left=(x*12)+"px";
+                p.style.top=(y*12)+"px";
+                heart.appendChild(p);
+            }
+        }
+    }
+}
+
+makeHeart("heart1");
+makeHeart("heart2");
+
+// BUTTON LOGIC
+let clicks=0;
+
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+
+no.onclick=()=>{
+
+    clicks++;
+
+    let size=30+(clicks*18);
+
+    yes.style.fontSize=size+"px";
+    yes.style.padding=(size/2)+"px "+(size*1.5)+"px";
+
+    if(clicks>=10){
+        yes.style.position="fixed";
+        yes.style.top="0";
+        yes.style.left="0";
+        yes.style.width="100vw";
+        yes.style.height="100vh";
+        yes.style.fontSize="120px";
+        yes.style.borderRadius="0";
+        no.style.display="none";
+    }
+};
+
+// EFFECTS
+const canvas=document.getElementById("effects");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+    canvas.width=innerWidth;
+    canvas.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+let particles=[];
+
+function confetti(){
+
+    for(let i=0;i<300;i++){
+        particles.push({
+            x:innerWidth/2,
+            y:innerHeight/2,
+            vx:(Math.random()-0.5)*15,
+            vy:(Math.random()-0.5)*15,
+            size:5+Math.random()*8,
+            life:120
+        });
+    }
+}
+
+function fireworks(){
+
+    for(let i=0;i<500;i++){
+        particles.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight/2,
+            vx:(Math.random()-0.5)*20,
+            vy:(Math.random()-0.5)*20,
+            size:3+Math.random()*5,
+            life:150
+        });
+    }
+}
+
+function animate(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    for(let i=particles.length-1;i>=0;i--){
+
+        let p=particles[i];
+
+        p.x+=p.vx;
+        p.y+=p.vy;
+
+        p.vy+=0.05;
+
+        p.life--;
+
+        ctx.fillStyle=`hsl(${p.life*3},100%,50%)`;
+
+        ctx.fillRect(
+            p.x,
+            p.y,
+            p.size,
+            p.size
+        );
+
+        if(p.life<=0)
+            particles.splice(i,1);
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// YES CLICK
+yes.onclick=()=>{
+
+    confetti();
+    fireworks();
+
+    document.body.innerHTML += `
+    <div style="
+        position:fixed;
+        inset:0;
+        background:white;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        text-align:center;
+        font-size:70px;
+        color:#ff1493;
+        font-weight:bold;
+        z-index:9999;
+    ">
+        Yayy!! ❤️<br>
+        I Love You Too!<br>
+        Mwah! 😘
+    </div>
+    `;
+};
+</script>
+
+</body>
+</html>
